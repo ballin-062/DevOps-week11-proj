@@ -17,7 +17,9 @@ def connection():
     url = os.getenv("DATABASE_URL", "").strip()
     if url.startswith(("postgres://", "postgresql://")):
         import psycopg
-        conn = psycopg.connect(url)
+        from psycopg.rows import dict_row
+        # dict_row makes PostgreSQL rows come back as dicts, matching sqlite3.Row
+        conn = psycopg.connect(url, row_factory=dict_row)
     else:
         path = os.getenv("SQLITE_PATH", "helpdesk.db")
         conn = sqlite3.connect(path)
