@@ -38,7 +38,36 @@ docker run --rm -p 8501:8501 -e DEPLOY_ENV=Local-Docker helpdesk-cloud:week11
 Open `http://localhost:8501`.
 
 ## Cloud Deployment
-Follow the Week 11 Individual Exercise document in `docs/`.
+
+**Live application:** https://devops-week11-proj.onrender.com/
+
+The application runs on [Render](https://render.com) using the Free plan:
+
+| Component | Render resource |
+|-----------|-----------------|
+| Web service | Docker runtime, built from this repository's `Dockerfile` |
+| Database | Managed PostgreSQL (Free plan), same region as the web service |
+| Health check | `/_stcore/health` |
+
+### Deployment process
+1. Changes are made on a feature branch and opened as a pull request into `main`.
+2. GitHub Actions CI runs the test suite and builds the Docker image.
+3. After CI passes, the pull request is merged into `main`.
+4. Render auto-deploys the new `main` commit: it builds the Docker image and starts Streamlit on `0.0.0.0` using the platform-supplied `PORT`.
+5. The deployment is verified in the Render logs and on the public HTTPS URL.
+
+### Runtime configuration
+These environment variables are set in the Render dashboard, not in this repository:
+
+| Variable | Purpose |
+|----------|---------|
+| `DEPLOY_ENV` | Environment label shown in the app (`Cloud`) |
+| `APP_VERSION` | Version shown in the app (currently `1.1.0`) |
+| `DATABASE_URL` | Render's internal PostgreSQL connection string (secret, never committed) |
+
+Ticket data lives in the managed PostgreSQL database, not in the container, so it persists across redeploys and restarts.
+
+> Note: Free Render web services spin down after inactivity, so the first request may be slow. The free PostgreSQL database expires after 30 days.
 
 ## Security
 - Do not commit `.env`.
